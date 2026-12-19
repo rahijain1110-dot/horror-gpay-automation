@@ -1,0 +1,10 @@
+{
+  "ollama_url": "http://localhost:11434/api/generate",
+  "model": "llama3.1:8b",
+  "target_minutes": 18,
+  "target_words": 2200,
+  "voice": "hi-IN-MadhurNeural",
+  "voice_rate": "-10%",
+  "voice_pitch": "-4Hz",
+  "output_dir": "output"
+}
