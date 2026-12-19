@@ -1,0 +1,18 @@
+Write an original Hindi horror story for the Horror GPay YouTube channel.
+
+Target: approximately 18 minutes of narration (around 2,200 Hindi words).
+Style: cinematic, atmospheric, suspenseful, emotionally engaging, and suitable for a male Hindi narrator.
+Use natural spoken Hindi, not overly literary language.
+Build tension gradually. Include a strong opening hook, vivid but economical scene-setting, believable dialogue, escalating supernatural clues, a satisfying twist, and a memorable final line.
+Avoid copying known films, books, stories, or real creators.
+
+Return valid JSON with:
+{
+  "title": "Hindi title",
+  "logline": "One-sentence premise",
+  "sections": [
+    {"heading": "Section heading", "narration": "Full Hindi narration"}
+  ]
+}
+
+Create 6 substantial sections. The combined narration should meet the target length.
