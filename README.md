@@ -1,37 +1,52 @@
 # Horror GPay Automation
 
-Local-first Hindi horror episode production starter with ChatGPT-assisted cinematic visuals.
+Local-first Hindi horror episode production with automated Cloudflare FLUX.1
+Schnell cinematic image generation.
 
 ## Pipeline
-1. Generate an original Hindi horror story with a local Ollama model.
+1. Generate an original Hindi horror story with local Ollama.
 2. Generate Hindi narration audio using Edge TTS.
-3. Ask Ollama to prepare a chronological visual plan and scene-specific image prompts.
-4. Generate the cinematic scene images interactively in ChatGPT and save them under `output/visuals/`.
-5. Review the story, narration and visuals before video assembly and publishing.
+3. Ask Ollama to prepare a chronological visual plan and scene-specific prompts.
+4. Automatically generate scene images through Cloudflare Workers AI FLUX.1 Schnell.
+5. Save images and a resumable manifest under `output/visuals/`.
+6. Review production assets. Final MP4 assembly and approval-gated publishing
+   remain separate steps.
 
-**ComfyUI is not required or used.** ChatGPT image generation is an interactive ChatGPT capability; it is not directly callable from this Python project or a GitHub Actions runner using a ChatGPT subscription. Full unattended image generation would require a separately configured image-generation API and its own billing/credentials. This project does not configure one.
-
-This starter does not upload videos to YouTube. Publishing remains a manual, approval-gated step.
+**ComfyUI is not required or used.** Image generation no longer requires an
+interactive ChatGPT step. It uses a separate Cloudflare Workers AI API account
+and is subject to the account's current usage limits and pricing.
 
 ## Requirements
 - Windows 10/11
 - Python 3.10+
 - Ollama installed and running locally
 - FFmpeg installed and available on PATH
+- Cloudflare Workers AI account and API token
 
 ## Setup
 1. Run `setup.bat`.
-2. Copy `config.example.json` to `config.json` and adjust the model if needed.
-3. Pull your chosen model in Ollama (default: `llama3.1:8b`).
-4. Run `run_daily.bat`.
+2. Copy `config.example.json` to `config.json`.
+3. Copy `.env.example` to `.env` and set your Cloudflare Account ID and
+   Workers AI API token. Never commit `.env`.
+4. Pull your chosen model in Ollama (default: `llama3.1:8b`).
+5. Run `run_daily.bat`.
 
-Generated files are written under `output/`. Keep `config.json` and generated media out of Git.
+## Automated image generation
+The model is `@cf/black-forest-labs/flux-1-schnell`. Images are written to
+`output/visuals/scene_001.png`, etc. Existing completed images are skipped,
+temporary API failures are retried, and a manifest is updated after each
+successful image so an interrupted batch can resume.
+
+See [docs/FLUX_IMAGE_AUTOMATION.md](docs/FLUX_IMAGE_AUTOMATION.md).
 
 ## Voice
-Default voice: `hi-IN-MadhurNeural`. Other options include `hi-IN-KunalNeural` and `hi-IN-RehaanNeural`. Edge TTS uses Microsoft's online speech service through a community Python package; it is not offline and availability/terms may change.
+Default voice: `hi-IN-MadhurNeural`. Other options include
+`hi-IN-KunalNeural` and `hi-IN-RehaanNeural`. Edge TTS uses Microsoft's
+online speech service through a community Python package; it is not offline.
 
-## ChatGPT visual workflow
-After running the pipeline, open `output/chatgpt_image_prompts.md` in ChatGPT. Generate the scenes using the supplied visual style and character continuity notes, then save the resulting images as `output/visuals/scene_001.png`, `scene_002.png`, and so on. The visual plan and prompts are generated locally; the image generation itself happens interactively in ChatGPT.
-
-## Scheduling
-Use Windows Task Scheduler locally for daily generation. GitHub-hosted runners cannot reach Ollama at `localhost` on your PC. Do not publish automatically; review each episode first.
+## Important limitations
+The local computer must be running for the local Ollama pipeline. Cloudflare
+free allocations and rate limits can change; check the dashboard before
+depending on a daily 36-image run. This repository does not yet claim that a
+complete MP4 is produced: video assembly and review are separate stages.
+YouTube publishing remains manual and approval-gated.
