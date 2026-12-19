@@ -1,0 +1,63 @@
+name: Horror GPay Daily Production
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 7:00 PM India time (13:30 UTC)
+    - cron: "30 13 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: horror-gpay-production
+  cancel-in-progress: false
+
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+      - name: Validate credentials
+        run: |
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "Missing repository variable CLOUDFLARE_ACCOUNT_ID" && exit 1)
+          test -n "$CLOUDFLARE_API_TOKEN" || (echo "Missing Actions secret CLOUDFLARE_API_TOKEN" && exit 1)
+      - name: Generate Hindi horror story
+        run: python scripts/story_generator.py
+      - name: Generate Hindi narration
+        run: python scripts/voice_generator.py
+      - name: Create cinematic storyboard
+        run: python scripts/prepare_visual_plan.py
+      - name: Generate FLUX cinematic images
+        run: python scripts/generate_images.py
+      - name: Assemble review MP4
+        run: python scripts/assemble_video.py
+      - name: Upload review package
+        uses: actions/upload-artifact@v4
+        with:
+          name: horror-gpay-review-${{ github.run_number }}
+          path: |
+            output/HorrorGPay_review.mp4
+            output/story.json
+            output/narration.txt
+            output/visual_plan.json
+            output/visuals/
+          if-no-files-found: error
+          retention-days: 7
