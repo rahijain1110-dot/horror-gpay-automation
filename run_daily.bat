@@ -7,9 +7,10 @@ python scripts\voice_generator.py
 if errorlevel 1 exit /b 1
 python scripts\prepare_visual_plan.py
 if errorlevel 1 exit /b 1
+python scripts\generate_images.py
+if errorlevel 1 exit /b 1
 echo.
-echo Story, narration and ChatGPT visual prompts are ready in output\.
-echo Generate the scene images interactively in ChatGPT, then save them in output\visuals\.
-echo ChatGPT image generation is not callable automatically from this local Python script.
-echo Review all assets before video assembly or publishing.
+echo Story, Hindi narration and cinematic scene images are ready in output\.
+echo Image generation used Cloudflare Workers AI FLUX.1 Schnell.
+echo Final video assembly and review are the next production stage.
 pause
