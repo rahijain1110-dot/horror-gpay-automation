@@ -9,5 +9,8 @@
   "output_dir": "output",
   "visual_scene_count": 36,
   "visuals_dir": "output/visuals",
-  "video_resolution": "1920x1080"
+  "video_resolution": "1920x1080",
+  "flux_steps": 4,
+  "image_generation_retries": 3,
+  "max_images_per_episode": 36
 }
