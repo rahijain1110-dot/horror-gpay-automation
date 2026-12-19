@@ -6,5 +6,20 @@
   "voice": "hi-IN-MadhurNeural",
   "voice_rate": "-10%",
   "voice_pitch": "-4Hz",
-  "output_dir": "output"
+  "output_dir": "output",
+  "visual_scene_count": 36,
+  "regenerate_visuals": false,
+  "comfyui": {
+    "url": "http://127.0.0.1:8188",
+    "workflow_file": "workflows/comfyui_api.json",
+    "timeout_seconds": 900,
+    "workflow_node_ids": {
+      "positive_prompt_node": "REPLACE_WITH_NODE_ID",
+      "positive_prompt_input": "text",
+      "negative_prompt_node": "REPLACE_WITH_NODE_ID",
+      "negative_prompt_input": "text",
+      "seed_node": "REPLACE_WITH_NODE_ID",
+      "seed_input": "seed"
+    }
+  }
 }
