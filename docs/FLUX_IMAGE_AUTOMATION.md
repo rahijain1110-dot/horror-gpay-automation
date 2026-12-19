@@ -1,53 +1,41 @@
-# Automated FLUX.1 Schnell image generation
+# Cloud-hosted Horror GPay production
 
-Horror GPay uses Cloudflare Workers AI's FLUX.1 Schnell endpoint to create
-one image per storyboard shot. No ComfyUI or interactive ChatGPT image step
-is required.
+The daily GitHub Actions workflow runs entirely on GitHub-hosted Ubuntu runners.
+It does not require a local PC, local Ollama or ComfyUI.
 
-## One-time credentials
+## Required repository credentials
 
-1. In Cloudflare Dashboard, open AI > Workers AI > Use REST API.
-2. Create a dedicated Workers AI API token. The official template grants the
-   required Workers AI permissions. For a custom token, follow Cloudflare's
-   current Workers AI REST API permission requirements.
-3. Copy the Account ID shown on the REST API page.
-4. On the production computer, copy `.env.example` to `.env` and set:
-   - `CLOUDFLARE_ACCOUNT_ID`
-   - `CLOUDFLARE_API_TOKEN`
+Open Settings > Secrets and variables > Actions:
+- Add `CLOUDFLARE_ACCOUNT_ID` as a repository **variable**.
+- Add `CLOUDFLARE_API_TOKEN` as a repository **secret**.
 
-Never commit `.env`, put the token in `config.json`, or print it in logs.
-The repository's `.gitignore` should keep `.env` out of Git.
+Use a Cloudflare API token with Workers AI permissions. Never commit the token
+or paste it into workflow files, issues or logs.
 
-## Run
+## Run the workflow
 
-After Ollama is running and the Python environment is installed:
+Open the repository's Actions tab, select **Horror GPay Daily Production**,
+then choose **Run workflow**. It also runs every day at 19:00 India time.
 
-```bat
-run_daily.bat
-```
+## Stages
 
-The pipeline generates the story, narration, storyboard, then images in
-`output/visuals/scene_001.png`, etc. The script skips completed image files,
-retries temporary failures, and writes `generation_manifest.json` so an
-interrupted batch can be resumed.
+1. Generate the Hindi horror story using Cloudflare Workers AI
+   (`@cf/meta/llama-3.1-8b-instruct`).
+2. Generate Hindi narration using Edge TTS.
+3. Generate a 36-shot cinematic storyboard using Cloudflare Workers AI.
+4. Generate images with FLUX.1 Schnell
+   (`@cf/black-forest-labs/flux-1-schnell`).
+5. Assemble a 1080p MP4 with FFmpeg.
+6. Upload the review MP4 and production assets as a GitHub Actions artifact.
 
-## Model and limits
+## Output and approval
 
-Model: `@cf/black-forest-labs/flux-1-schnell`
+Download the artifact named `horror-gpay-review-<run number>` from the
+completed workflow run. Review the MP4 before uploading it to YouTube.
+Publishing is deliberately not automated.
 
-The script uses the model's default image dimensions and four inference steps.
-It does not assume that unsupported width/height/seed parameters are accepted.
-The prompts request landscape film composition; downstream video assembly
-should crop/resize consistently to the target aspect ratio.
+## Usage caveat
 
-Cloudflare free allocations, model availability, rate limits and pricing can
-change. Check the Cloudflare dashboard before relying on a daily 36-image run.
-The script handles rate limits and transient errors but cannot guarantee that
-the free allocation will cover every episode.
-
-## Current scope
-
-This automates storyboard image generation on the machine running the local
-Ollama pipeline. The local PC must be on and connected to the internet.
-The final MP4 assembly and approval/publishing steps are separate pipeline
-stages; image generation completing does not itself mean a video is finished.
+Cloudflare Workers AI free allocations, model availability and rate limits can
+change. A 36-image run may exceed the current free allocation. Edge TTS is an
+online service and may also be subject to service limits.
