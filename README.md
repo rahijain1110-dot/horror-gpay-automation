@@ -1,12 +1,15 @@
 # Horror GPay Automation
 
-Local-first Hindi horror episode production starter.
+Local-first Hindi horror episode production starter with ChatGPT-assisted cinematic visuals.
 
 ## Pipeline
-1. Generate an original Hindi story with a local Ollama model.
-2. Convert the narration to Hindi speech using Edge TTS.
-3. Join narration sections into one MP3.
-4. Review the script and audio before creating/publishing the video.
+1. Generate an original Hindi horror story with a local Ollama model.
+2. Generate Hindi narration audio using Edge TTS.
+3. Ask Ollama to prepare a chronological visual plan and scene-specific image prompts.
+4. Generate the cinematic scene images interactively in ChatGPT and save them under `output/visuals/`.
+5. Review the story, narration and visuals before video assembly and publishing.
+
+**ComfyUI is not required or used.** ChatGPT image generation is an interactive ChatGPT capability; it is not directly callable from this Python project or a GitHub Actions runner using a ChatGPT subscription. Full unattended image generation would require a separately configured image-generation API and its own billing/credentials. This project does not configure one.
 
 This starter does not upload videos to YouTube. Publishing remains a manual, approval-gated step.
 
@@ -27,8 +30,8 @@ Generated files are written under `output/`. Keep `config.json` and generated me
 ## Voice
 Default voice: `hi-IN-MadhurNeural`. Other options include `hi-IN-KunalNeural` and `hi-IN-RehaanNeural`. Edge TTS uses Microsoft's online speech service through a community Python package; it is not offline and availability/terms may change.
 
+## ChatGPT visual workflow
+After running the pipeline, open `output/chatgpt_image_prompts.md` in ChatGPT. Generate the scenes using the supplied visual style and character continuity notes, then save the resulting images as `output/visuals/scene_001.png`, `scene_002.png`, and so on. The visual plan and prompts are generated locally; the image generation itself happens interactively in ChatGPT.
+
 ## Scheduling
 Use Windows Task Scheduler locally for daily generation. GitHub-hosted runners cannot reach Ollama at `localhost` on your PC. Do not publish automatically; review each episode first.
-
-## Full video integration
-This repository currently covers story and narration audio. To integrate cinematic image/video generation, add the existing Horror GPay Python/ComfyUI project and its workflow export.
