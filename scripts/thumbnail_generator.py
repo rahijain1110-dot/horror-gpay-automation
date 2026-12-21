@@ -1,7 +1,6 @@
 """Create a 1280x720 Hindi horror episode thumbnail from the first generated scene."""
 import json
 import pathlib
-import textwrap
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -66,9 +65,24 @@ def main():
         y += int(font.size * 1.18)
     draw.text((64, 635), "एक नई हिंदी हॉरर कहानी", font=load_font(30),
               fill=(255, 218, 180, 255), stroke_width=2, stroke_fill=(0, 0, 0, 220))
-    destination = out / config.get("thumbnail_file", "thumbnail.png")
-    image.convert("RGB").save(destination, quality=94, optimize=True)
-    print(f"Thumbnail ready: {destination}")
+    destination = out / config.get("thumbnail_file", "thumbnail.jpg")
+    rgb = image.convert("RGB")
+    # Use JPEG and progressively reduce quality to stay below the conservative
+    # 2 MB YouTube API upload ceiling, leaving a little safety margin.
+    max_bytes = int(config.get("thumbnail_max_bytes", 1_900_000))
+    quality = int(config.get("thumbnail_jpeg_quality", 90))
+    while quality >= 55:
+        rgb.save(destination, format="JPEG", quality=quality, optimize=True, progressive=True, subsampling=1)
+        if destination.stat().st_size <= max_bytes:
+            break
+        quality -= 5
+    if destination.stat().st_size > max_bytes:
+        destination.unlink(missing_ok=True)
+        raise SystemExit(f"Thumbnail exceeds configured limit of {max_bytes} bytes even at low JPEG quality.")
+    check = Image.open(destination)
+    if check.size != (1280, 720) or check.format != "JPEG":
+        raise SystemExit(f"Thumbnail validation failed: format={check.format}, size={check.size}")
+    print(f"Thumbnail ready: {destination}; {check.width}x{check.height}; JPEG; {destination.stat().st_size} bytes; quality={quality}")
 
 if __name__ == "__main__":
     main()
