@@ -51,12 +51,15 @@ jobs:
         run: python scripts/generate_images.py
       - name: Assemble review MP4
         run: python scripts/assemble_video.py
+      - name: Generate episode thumbnail
+        run: python scripts/thumbnail_generator.py
       - name: Upload review package
         uses: actions/upload-artifact@v4
         with:
           name: horror-gpay-review-${{ github.run_number }}
           path: |
             output/HorrorGPay_review.mp4
+            output/thumbnail.png
             output/story.json
             output/narration.txt
             output/visual_plan.json
