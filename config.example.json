@@ -13,6 +13,8 @@
   "flux_steps": 4,
   "image_generation_retries": 3,
   "max_images_per_episode": 36,
-  "thumbnail_file": "thumbnail.png",
-  "thumbnail_font_size": 76
+  "thumbnail_file": "thumbnail.jpg",
+  "thumbnail_font_size": 76,
+  "thumbnail_max_bytes": 1900000,
+  "thumbnail_jpeg_quality": 90
 }
