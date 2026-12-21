@@ -59,7 +59,7 @@ jobs:
           name: horror-gpay-review-${{ github.run_number }}
           path: |
             output/HorrorGPay_review.mp4
-            output/thumbnail.png
+            output/thumbnail.jpg
             output/story.json
             output/narration.txt
             output/visual_plan.json
