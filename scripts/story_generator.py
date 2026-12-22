@@ -29,17 +29,17 @@ def clean_json_text(raw):
     """Remove common model formatting mistakes without changing story prose."""
     raw = raw.strip().lstrip("\ufeff")
     if raw.startswith("```"):
-        raw = re.sub(r"^```(?:json)?\\s*", "", raw, flags=re.IGNORECASE)
-        raw = re.sub(r"\\s*```$", "", raw)
+        raw = re.sub(r"^```(?:json)?\s*", "", raw, flags=re.IGNORECASE)
+        raw = re.sub(r"\s*```$", "", raw)
     # Llama occasionally appends a transliteration in parentheses after a
     # quoted title/heading, which is invalid JSON (e.g. "title": "शीर्षक" (Title)).
     raw = re.sub(
-        r'("(?:title|logline|heading)"\\s*:\\s*"(?:(?:\\\\.)|[^"\\])*")\\s*\\([^()\\n]*\\)(\\s*[,}])',
-        r"\\1\\2",
+        r'("(?:title|logline|heading)"\s*:\s*"(?:(?:\\.)|[^"\\])*")\s*\\([^()\n]*\\)(\s*[,}])',
+        r"\1\2",
         raw,
     )
     # Remove trailing commas before closing JSON containers.
-    raw = re.sub(r",\\s*([}\\]])", r"\\1", raw)
+    raw = re.sub(r",\s*([}\\]])", r"\1", raw)
     return raw
 
 
@@ -111,7 +111,7 @@ def generate_story(prompt):
             '"logline", and "sections". Each section must have "heading" and "narration". '
             "Do not summarize, rewrite, or omit content. Remove any transliteration "
             "outside quoted JSON values. Return JSON only.\n\n"
-            "BROKEN JSON:\\n" + malformed[:50000]
+            "BROKEN JSON:\n" + malformed[:50000]
         )
         repaired = run_model(repair_prompt, max_tokens=8192, temperature=0.1)
         return parse_json_response(repaired, ("title", "sections"))
@@ -121,7 +121,7 @@ def main():
     config = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
     prompt = (
         (ROOT / "stories" / "story_prompt.txt").read_text(encoding="utf-8")
-        + f"\\nStory target: {config.get('target_minutes', 18)} minutes, "
+        + f"\nStory target: {config.get('target_minutes', 18)} minutes, "
         f"approximately {config.get('target_words', 2200)} Hindi words."
     )
     story = generate_story(prompt)
@@ -143,7 +143,7 @@ def main():
     (out / "story.json").write_text(
         json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    narration = "\\n\\n".join(section["narration"] for section in valid_sections)
+    narration = "\n\n".join(section["narration"] for section in valid_sections)
     (out / "narration.txt").write_text(narration, encoding="utf-8")
     print(
         f"Story generated: {story['title']}; sections={len(valid_sections)}; "
