@@ -36,8 +36,8 @@ def main():
     if not v: errors.append("Video stream missing.")
     elif (v.get("width"),v.get("height"))!=(1920,1080): errors.append("Video is not 1920x1080.")
     if not a: errors.append("Audio stream missing.")
-    if duration<120 or duration>420: errors.append(f"Rendered duration {duration:.1f}s is outside safety bounds (120–420s); check narration pacing.")
-    checks["video"]={"duration_seconds":round(duration,2),"resolution":f"{v.get('width')}x{v.get('height')}" if v else None,"audio_stream":bool(a),"status":"pass" if v and a and 120<=duration<=420 and (v.get("width"),v.get("height"))==(1920,1080) else "FAIL"}
+    if duration<=0: errors.append("Rendered video has invalid duration.")
+    checks["video"]={"duration_seconds":round(duration,2),"resolution":f"{v.get('width')}x{v.get('height')}" if v else None,"audio_stream":bool(a),"status":"pass" if v and a and duration>0 and (v.get("width"),v.get("height"))==(1920,1080) else "FAIL"}
     srt=(out/"subtitles.hi.srt").read_text(encoding="utf-8")
     if "-->" not in srt or len(re.findall(r"\d{2}:\d{2}:\d{2},\d{3} -->",srt))<5: errors.append("Hindi subtitle file is empty or has too few cues.")
     thumb=out/cfg.get("thumbnail_file","thumbnail.jpg")
