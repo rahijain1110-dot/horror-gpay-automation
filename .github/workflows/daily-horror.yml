@@ -53,6 +53,12 @@ jobs:
         run: python scripts/assemble_video.py
       - name: Generate episode thumbnail
         run: python scripts/thumbnail_generator.py
+      - name: Upload video and thumbnail to YouTube; schedule for 9 PM IST
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: python scripts/upload_to_youtube.py
       - name: Upload review package
         uses: actions/upload-artifact@v4
         with:
@@ -60,6 +66,7 @@ jobs:
           path: |
             output/HorrorGPay_review.mp4
             output/thumbnail.jpg
+            output/youtube_publish_result.json
             output/story.json
             output/narration.txt
             output/visual_plan.json
