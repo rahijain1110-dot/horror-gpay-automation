@@ -1,18 +1,39 @@
-Write an original Hindi horror story for the Horror GPay YouTube channel.
+Write one completely original Hindi horror story for the Horror GPay YouTube channel.
 
-Target: approximately 18 minutes of narration (around 2,200 Hindi words).
-Style: cinematic, atmospheric, suspenseful, emotionally engaging, and suitable for a male Hindi narrator.
-Use natural spoken Hindi, not overly literary language.
-Build tension gradually. Include a strong opening hook, vivid but economical scene-setting, believable dialogue, escalating supernatural clues, a satisfying twist, and a memorable final line.
-Avoid copying known films, books, stories, or real creators.
+LENGTH: Aim for 500–650 spoken-Hindi words (roughly 3–5 minutes). Never pad the story to hit a duration. A shorter complete story is better than repetition.
 
-Return valid JSON with:
+AUDIENCE & VOICE:
+- Natural, conversational Indian Hindi that sounds believable when spoken aloud.
+- Write for an expressive male narrator. Use short, clear sentences and dialogue that real people might say.
+- Use a recognizably Indian setting with specific everyday details (local transport, housing, shops, weather, family habits, sounds), without stereotypes.
+- Avoid ornate literary Hindi, awkward translations, filler, repeated exposition and melodrama.
+
+STORY STRUCTURE:
+1. Open with a disturbing, specific hook in the first two sentences.
+2. Establish one protagonist, what they want, and a relatable setting quickly.
+3. Introduce a clear mystery or supernatural rule. Give the audience enough clues to follow it.
+4. Escalate through 2–3 distinct incidents; each must change what the protagonist believes or risks.
+5. Deliver a surprising but fair twist that is foreshadowed by earlier details.
+6. Resolve the central question emotionally and end on one memorable final image or line.
+
+QUALITY RULES:
+- Keep cause and effect coherent. No random ghosts, unexplained new characters, or arbitrary twist.
+- Keep character names, relationships, timeline, location and supernatural rules consistent.
+- Make the fear atmospheric and psychological; avoid graphic gore.
+- Do not copy or imitate any film, series, book, creepypasta, script, character, creator or known narration.
+- Do not mention that this is AI-generated. Avoid generic calls to subscribe inside the story.
+
+Return exactly valid JSON, no markdown:
 {
-  "title": "Hindi title",
+  "title": "Short compelling Hindi title",
   "logline": "One-sentence premise",
   "sections": [
-    {"heading": "Section heading", "narration": "Full Hindi narration"}
+    {"heading": "Opening hook", "narration": "Hindi narration"},
+    {"heading": "Setup", "narration": "Hindi narration"},
+    {"heading": "First clue", "narration": "Hindi narration"},
+    {"heading": "Escalation", "narration": "Hindi narration"},
+    {"heading": "Twist and ending", "narration": "Hindi narration"}
   ]
 }
 
-Create 6 substantial sections. The combined narration should meet the target length.
+Each section must contain meaningful narration. Do not repeat the same information across sections.
