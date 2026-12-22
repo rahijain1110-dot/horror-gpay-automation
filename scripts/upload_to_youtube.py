@@ -185,6 +185,12 @@ def main():
     if not all(path.exists() for path in (video_path, thumbnail_path, story_path)):
         fail("Upload inputs missing: expected MP4, story.json and configured thumbnail.")
 
+    quality_path = output_dir / "quality_report.json"
+    if not quality_path.exists():
+        fail("Release quality report is missing; refusing to publish.")
+    quality = json.loads(quality_path.read_text(encoding="utf-8"))
+    if quality.get("status") != "passed":
+        fail("Release quality gate did not pass; refusing to publish.")
     story = json.loads(story_path.read_text(encoding="utf-8"))
     title = " ".join(str(story.get("title") or "Hindi Horror Story").split())
     title = title.replace("<", "").replace(">", "")[:100] or "Hindi Horror Story | Horror GPay"
