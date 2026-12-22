@@ -10,7 +10,6 @@ MODEL = "@cf/meta/llama-3.1-8b-instruct"
 
 
 def extract_text(value):
-    """Handle Workers AI responses returned as text or structured dictionaries."""
     if isinstance(value, str):
         return value.strip()
     if isinstance(value, dict):
@@ -19,28 +18,23 @@ def extract_text(value):
                 found = extract_text(value[key])
                 if found:
                     return found
-        return ""
     if isinstance(value, list):
         return "\n".join(x for x in (extract_text(v) for v in value) if x)
     return ""
 
 
 def clean_json_text(raw):
-    """Remove common model formatting mistakes without changing story prose."""
     raw = raw.strip().lstrip("\ufeff")
-    if raw.startswith("```"):
-        raw = re.sub(r"^```(?:json)?\s*", "", raw, flags=re.IGNORECASE)
-        raw = re.sub(r"\s*```$", "", raw)
-    # Llama occasionally appends a transliteration in parentheses after a
-    # quoted title/heading, which is invalid JSON (e.g. "title": "शीर्षक" (Title)).
+    if raw.startswith("\`\`\`"):
+        raw = re.sub(r"^\`\`\`(?:json)?\s*", "", raw, flags=re.IGNORECASE)
+        raw = re.sub(r"\s*\`\`\`$", "", raw)
+    # Llama sometimes appends a romanized title outside the quoted JSON value.
     raw = re.sub(
-        r'("(?:title|logline|heading)"\s*:\s*"(?:(?:\\.)|[^"\\])*")\s*\\([^()\n]*\\)(\s*[,}])',
+        r'("(?:title|logline|heading)"\s*:\s*"[^"\n]*")\s*\([^()\n]*\)(\s*[,}])',
         r"\1\2",
         raw,
     )
-    # Remove trailing commas before closing JSON containers.
-    raw = re.sub(r",\s*([}\\]])", r"\1", raw)
-    return raw
+    return re.sub(r",\s*([}\]])", r"\1", raw)
 
 
 def parse_json_response(value, required_keys):
@@ -48,7 +42,7 @@ def parse_json_response(value, required_keys):
         return value
     raw = clean_json_text(extract_text(value))
     if not raw:
-        raise RuntimeError(f"Workers AI returned an unsupported response type: {type(value).__name__}")
+        raise RuntimeError(f"Workers AI returned unsupported response type: {type(value).__name__}")
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError as exc:
@@ -69,9 +63,9 @@ def run_model(prompt, max_tokens=8192, temperature=0.85):
             {
                 "role": "system",
                 "content": (
-                    "You are a professional Hindi horror screenwriter. "
-                    "Return exactly one valid JSON object. Do not add explanations, "
-                    "markdown fences, transliterations outside JSON strings, or comments."
+                    "You are a professional Hindi horror screenwriter. Return exactly "
+                    "one valid JSON object. No markdown fences, comments, or transliteration "
+                    "outside JSON string values."
                 ),
             },
             {"role": "user", "content": prompt},
@@ -90,13 +84,10 @@ def run_model(prompt, max_tokens=8192, temperature=0.85):
     if not data.get("success", True):
         raise RuntimeError(f"Cloudflare Workers AI error: {data.get('errors')}")
     result = data.get("result") or {}
-    if isinstance(result, dict):
-        return result.get("response", result)
-    return result
+    return result.get("response", result) if isinstance(result, dict) else result
 
 
 def generate_story(prompt):
-    """Generate once; use one small repair call only if the model emits invalid JSON."""
     raw = run_model(prompt)
     try:
         return parse_json_response(raw, ("title", "sections"))
@@ -104,13 +95,11 @@ def generate_story(prompt):
         malformed = extract_text(raw)
         if not malformed:
             raise
-        print(f"Story JSON needs repair; retrying once: {first_error}")
+        print(f"Story JSON malformed; attempting one repair call: {first_error}")
         repair_prompt = (
-            "Repair the following Hindi horror story into syntactically valid JSON. "
-            'Preserve all story content and wording. Required top-level keys: "title", '
-            '"logline", and "sections". Each section must have "heading" and "narration". '
-            "Do not summarize, rewrite, or omit content. Remove any transliteration "
-            "outside quoted JSON values. Return JSON only.\n\n"
+            "Repair this Hindi horror story into valid JSON. Preserve all story text; "
+            'required keys are "title", "logline", "sections"; each section has '
+            '"heading" and "narration". Do not summarize or omit anything. Return JSON only.\n\n'
             "BROKEN JSON:\n" + malformed[:50000]
         )
         repaired = run_model(repair_prompt, max_tokens=8192, temperature=0.1)
@@ -122,7 +111,7 @@ def main():
     prompt = (
         (ROOT / "stories" / "story_prompt.txt").read_text(encoding="utf-8")
         + f"\nStory target: {config.get('target_minutes', 18)} minutes, "
-        f"approximately {config.get('target_words', 2200)} Hindi words."
+        + f"approximately {config.get('target_words', 2200)} Hindi words."
     )
     story = generate_story(prompt)
     if not isinstance(story.get("title"), str) or not story["title"].strip():
@@ -130,23 +119,24 @@ def main():
     sections = story.get("sections")
     if not isinstance(sections, list) or not sections:
         raise RuntimeError("Model returned no story sections.")
-    valid_sections = [
+    sections = [
         section for section in sections
-        if isinstance(section, dict) and isinstance(section.get("narration"), str)
+        if isinstance(section, dict)
+        and isinstance(section.get("narration"), str)
         and section["narration"].strip()
     ]
-    if not valid_sections:
+    if not sections:
         raise RuntimeError("Model returned no sections with usable narration.")
-    story["sections"] = valid_sections
+    story["sections"] = sections
     out = ROOT / config.get("output_dir", "output")
     out.mkdir(parents=True, exist_ok=True)
     (out / "story.json").write_text(
         json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    narration = "\n\n".join(section["narration"] for section in valid_sections)
+    narration = "\n\n".join(section["narration"] for section in sections)
     (out / "narration.txt").write_text(narration, encoding="utf-8")
     print(
-        f"Story generated: {story['title']}; sections={len(valid_sections)}; "
+        f"Story generated: {story['title']}; sections={len(sections)}; "
         f"narration_chars={len(narration)}"
     )
 
