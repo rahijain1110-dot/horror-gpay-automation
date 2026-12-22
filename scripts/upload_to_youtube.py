@@ -197,6 +197,10 @@ def main():
     if not any(item.get("id") == EXPECTED_CHANNEL_ID for item in channel.get("items", [])):
         fail("Authenticated Google account does not match the configured Horror GPay channel.")
 
+    # Schedule in videos.insert so the upload token does not need videos.update scope.
+    publish_at = next_publish_time()
+    publish_iso = publish_at.isoformat(timespec="seconds")
+
     metadata = {
         "snippet": {
             "title": title,
@@ -214,6 +218,7 @@ def main():
             "privacyStatus": "private",
             "selfDeclaredMadeForKids": False,
             "containsSyntheticMedia": True,
+            "publishAt": publish_iso,
         },
     }
 
@@ -228,25 +233,6 @@ def main():
     print(f"::notice::Video uploaded successfully: https://www.youtube.com/watch?v={video_id}")
     wait_for_processing(token, video_id)
     thumbnail_uploaded, thumbnail_note = set_thumbnail(token, video_id, thumbnail_path)
-
-    publish_at = next_publish_time()
-    publish_iso = publish_at.isoformat(timespec="seconds")
-    api_json(
-        "PUT", f"{API}/videos", token,
-        params={"part": "status"},
-        json={
-            "id": video_id,
-            "status": {
-                "privacyStatus": "private",
-                "publishAt": publish_iso,
-                "selfDeclaredMadeForKids": False,
-                "containsSyntheticMedia": True,
-                "embeddable": True,
-                "publicStatsViewable": True,
-                "license": "youtube",
-            },
-        },
-    )
 
     result = {
         "video_id": video_id,
