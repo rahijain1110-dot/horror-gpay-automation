@@ -1,0 +1,68 @@
+name: Horror GPay — Upload Existing Episode Only
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Successful production run whose video and thumbnail should be uploaded"
+        required: true
+        default: "50990084394"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install upload dependency
+        run: pip install requests
+      - name: Download existing production artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: horror-gpay-review-13
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: ./downloaded
+      - name: Prepare upload files
+        run: |
+          mkdir -p output
+          find downloaded -maxdepth 3 -type f -print
+          test -s downloaded/HorrorGPay_review.mp4
+          test -s downloaded/thumbnail.jpg
+          test -s downloaded/story.json
+          cp downloaded/HorrorGPay_review.mp4 output/HorrorGPay_review.mp4
+          cp downloaded/thumbnail.jpg output/thumbnail.jpg
+          cp downloaded/story.json output/story.json
+          printf '{"output_dir":"output","thumbnail_file":"thumbnail.jpg"}\n' > config.json
+      - name: Validate YouTube credentials
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          test -n "$YOUTUBE_CLIENT_ID" || (echo "Missing Actions secret YOUTUBE_CLIENT_ID" && exit 1)
+          test -n "$YOUTUBE_CLIENT_SECRET" || (echo "Missing Actions secret YOUTUBE_CLIENT_SECRET" && exit 1)
+          test -n "$YOUTUBE_REFRESH_TOKEN" || (echo "Missing Actions secret YOUTUBE_REFRESH_TOKEN" && exit 1)
+      - name: Upload existing video and thumbnail; schedule for 9 PM IST
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: python scripts/upload_to_youtube.py
+      - name: Save YouTube publishing receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: horror-gpay-youtube-upload-${{ github.run_number }}
+          path: output/youtube_publish_result.json
+          if-no-files-found: error
+          retention-days: 30
