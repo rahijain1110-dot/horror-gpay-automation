@@ -1,4 +1,4 @@
-"""Assemble generated stills and Hindi narration into a reviewable MP4."""
+"""Assemble 16:9 episode with a restrained low horror drone under narration."""
 import json, pathlib, subprocess
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 def run(args): subprocess.run(args,check=True)
@@ -7,8 +7,8 @@ def duration(path):
     return float(p.stdout.strip())
 def main():
     cfg=json.loads((ROOT/"config.json").read_text(encoding="utf-8")); out=ROOT/cfg.get("output_dir","output"); visuals=ROOT/cfg.get("visuals_dir","output/visuals")
-    audio=out/"narration_full.mp3"
-    if not audio.exists(): raise SystemExit("Narration audio is missing.")
+    audio=out/"narration_full.mp3"; srt=out/"subtitles.hi.srt"
+    if not audio.exists() or not srt.exists(): raise SystemExit("Narration or Hindi subtitles missing.")
     images=sorted(visuals.glob("scene_*.png"))
     if not images: raise SystemExit("No scene images found.")
     total=duration(audio); per=total/len(images); work=out/"normalized_frames"; work.mkdir(parents=True,exist_ok=True)
@@ -18,7 +18,9 @@ def main():
     for i in range(len(images)): lines += [f"file '{(work/f'frame_{i:03d}.jpg').resolve().as_posix()}'",f"duration {per:.6f}"]
     lines.append(f"file '{(work/f'frame_{len(images)-1:03d}.jpg').resolve().as_posix()}'")
     listing.write_text("\n".join(lines)+"\n",encoding="utf-8")
+    silent=out/"visual_track.mp4"
+    run(["ffmpeg","-y","-v","error","-f","concat","-safe","0","-i",str(listing),"-vf","fps=25,format=yuv420p","-an","-c:v","libx264","-preset","medium","-crf","20","-movflags","+faststart",str(silent)])
     final=out/"HorrorGPay_review.mp4"
-    run(["ffmpeg","-y","-v","error","-f","concat","-safe","0","-i",str(listing),"-i",str(audio),"-vf","fps=25,format=yuv420p","-c:v","libx264","-preset","medium","-crf","20","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",str(final)])
-    print(f"Review MP4 ready: {final} ({total/60:.1f} min)")
+    run(["ffmpeg","-y","-v","error","-i",str(silent),"-i",str(audio),"-f","lavfi","-i",f"sine=frequency=62:sample_rate=44100:duration={total:.3f}","-filter_complex","[2:a]volume=0.018[amb];[1:a][amb]amix=inputs=2:duration=first:dropout_transition=2,alimiter=limit=0.95[a]","-map","0:v:0","-map","[a]","-c:v","copy","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",str(final)])
+    print(f"Review MP4 ready: {final} ({duration(final)/60:.1f} min)")
 if __name__=="__main__": main()
