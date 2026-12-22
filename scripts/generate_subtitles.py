@@ -15,7 +15,7 @@ def main():
     text=(out/"narration.txt").read_text(encoding="utf-8")
     audio=out/"narration_full.mp3"
     if not text.strip() or not audio.exists(): raise SystemExit("Narration text/audio missing.")
-    sentences=[x.strip() for x in re.split(r"(?<=[।!?])\\s+", re.sub(r"\\s+"," ",text)) if x.strip()]
+    sentences=[x.strip() for x in re.split(r"(?<=[।!?])\s+", re.sub(r"\s+"," ",text)) if x.strip()]
     # Keep captions readable: combine short sentences and split long ones.
     cues=[]; current=""
     for sentence in sentences:
@@ -31,8 +31,8 @@ def main():
     cursor=0.0; rows=[]
     for i,(cue,w) in enumerate(zip(cues,weights),1):
         end=total if i==len(cues) else cursor+total*w/weight_sum
-        rows.append(f"{i}\\n{stamp(cursor)} --> {stamp(end)}\\n{cue}\\n")
+        rows.append(f"{i}\n{stamp(cursor)} --> {stamp(end)}\n{cue}\n")
         cursor=end
-    (out/"subtitles.hi.srt").write_text("\\n".join(rows),encoding="utf-8")
+    (out/"subtitles.hi.srt").write_text("\n".join(rows),encoding="utf-8")
     print(f"Created {len(rows)} Hindi subtitle cues over {total:.1f}s.")
 if __name__=="__main__": main()
