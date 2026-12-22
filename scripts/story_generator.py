@@ -21,20 +21,20 @@ def extract_text(value):
                     return found
         return ""
     if isinstance(value, list):
-        return "\\n".join(x for x in (extract_text(v) for v in value) if x)
+        return "\n".join(x for x in (extract_text(v) for v in value) if x)
     return ""
 
 
 def clean_json_text(raw):
     """Remove common model formatting mistakes without changing story prose."""
-    raw = raw.strip().lstrip("\\ufeff")
+    raw = raw.strip().lstrip("\ufeff")
     if raw.startswith("```"):
         raw = re.sub(r"^```(?:json)?\\s*", "", raw, flags=re.IGNORECASE)
         raw = re.sub(r"\\s*```$", "", raw)
     # Llama occasionally appends a transliteration in parentheses after a
     # quoted title/heading, which is invalid JSON (e.g. "title": "शीर्षक" (Title)).
     raw = re.sub(
-        r'("(?:title|logline|heading)"\\s*:\\s*"(?:(?:\\\\.)|[^"\\\\])*")\\s*\\([^()\\n]*\\)(\\s*[,}])',
+        r'("(?:title|logline|heading)"\\s*:\\s*"(?:(?:\\\\.)|[^"\\])*")\\s*\\([^()\\n]*\\)(\\s*[,}])',
         r"\\1\\2",
         raw,
     )
