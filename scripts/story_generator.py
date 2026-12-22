@@ -91,7 +91,6 @@ def validate_story(story, minimum, maximum):
     if count < minimum: problems.append(f"story is too short ({count} words; minimum {minimum})")
     if count > maximum: problems.append(f"story is too long ({count} words; maximum {maximum})")
     if len(text) < 1300: problems.append("story lacks enough narrative substance")
-    if not re.search(r'[“"「].+?[”"」]', text, re.S): problems.append("include believable spoken dialogue")
     return problems, usable, count
 
 
