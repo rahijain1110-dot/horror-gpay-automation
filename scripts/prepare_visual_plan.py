@@ -26,7 +26,7 @@ def parse_plan(value):
     if start >= 0 and end > start: raw = raw[start:end + 1]
     raw = re.sub(r",\s*([}\]])", r"\1", raw)
     # Repair literal escaped-newline separators emitted between JSON fields.
-    raw = raw.replace(',\\\\n"', ',\\n"')
+    raw = raw.replace("," + chr(92) + "n" + chr(34), "," + chr(10) + chr(34))
     plan = json.loads(raw)
     if not isinstance(plan, dict) or not isinstance(plan.get("shots"), list):
         raise RuntimeError("Storyboard JSON must contain a shots array.")
