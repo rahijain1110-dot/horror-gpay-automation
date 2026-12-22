@@ -3,7 +3,7 @@ name: Horror GPay Daily Production
 on:
   workflow_dispatch:
   schedule:
-    # 7:00 PM India time (13:30 UTC)
+    # 7:00 PM India time (13:30 UTC); schedule upload for 9:00 PM IST
     - cron: "30 13 * * *"
 
 permissions:
@@ -37,11 +37,27 @@ jobs:
         run: pip install -r requirements.txt
       - name: Prepare runtime config
         run: cp config.example.json config.json
-      - name: Validate credentials
+      - name: Validate production credentials
         run: |
           test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "Missing repository variable CLOUDFLARE_ACCOUNT_ID" && exit 1)
           test -n "$CLOUDFLARE_API_TOKEN" || (echo "Missing Actions secret CLOUDFLARE_API_TOKEN" && exit 1)
-      - name: Validate YouTube credentials
+      - name: Generate and quality-check Hindi story
+        run: python scripts/story_generator.py
+      - name: Generate expressive Hindi narration
+        run: python scripts/voice_generator.py
+      - name: Generate Hindi subtitles
+        run: python scripts/generate_subtitles.py
+      - name: Create cinematic storyboard
+        run: python scripts/prepare_visual_plan.py
+      - name: Generate FLUX cinematic images
+        run: python scripts/generate_images.py
+      - name: Assemble 16:9 video with horror ambience
+        run: python scripts/assemble_video.py
+      - name: Generate episode thumbnail
+        run: python scripts/thumbnail_generator.py
+      - name: Mandatory release quality gate
+        run: python scripts/quality_gate.py
+      - name: Validate YouTube publishing credentials
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
@@ -50,35 +66,27 @@ jobs:
           test -n "$YOUTUBE_CLIENT_ID" || (echo "Missing Actions secret YOUTUBE_CLIENT_ID" && exit 1)
           test -n "$YOUTUBE_CLIENT_SECRET" || (echo "Missing Actions secret YOUTUBE_CLIENT_SECRET" && exit 1)
           test -n "$YOUTUBE_REFRESH_TOKEN" || (echo "Missing Actions secret YOUTUBE_REFRESH_TOKEN" && exit 1)
-      - name: Generate Hindi horror story
-        run: python scripts/story_generator.py
-      - name: Generate Hindi narration
-        run: python scripts/voice_generator.py
-      - name: Create cinematic storyboard
-        run: python scripts/prepare_visual_plan.py
-      - name: Generate FLUX cinematic images
-        run: python scripts/generate_images.py
-      - name: Assemble review MP4
-        run: python scripts/assemble_video.py
-      - name: Generate episode thumbnail
-        run: python scripts/thumbnail_generator.py
-      - name: Upload video and thumbnail to YouTube; schedule for 9 PM IST
+      - name: Publish only after QC and channel identity verification
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: python scripts/upload_to_youtube.py
-      - name: Upload review package
+      - name: Upload production and QC package
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: horror-gpay-review-${{ github.run_number }}
+          name: horror-gpay-production-${{ github.run_number }}
           path: |
             output/HorrorGPay_review.mp4
             output/thumbnail.jpg
             output/youtube_publish_result.json
             output/story.json
             output/narration.txt
+            output/story_quality.json
+            output/quality_report.json
+            output/subtitles.hi.srt
             output/visual_plan.json
             output/visuals/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
