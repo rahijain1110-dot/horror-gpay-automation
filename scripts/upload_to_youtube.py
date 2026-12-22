@@ -140,10 +140,12 @@ def wait_for_processing(token, video_id, max_minutes=25):
 
 def set_thumbnail(token, video_id, thumbnail_path):
     if not thumbnail_path.exists():
-        fail(f"Thumbnail file not found: {thumbnail_path}")
+        print(f"::warning::Thumbnail file not found: {thumbnail_path}; continuing without a custom thumbnail.")
+        return False, "thumbnail file missing"
     size = thumbnail_path.stat().st_size
     if size < 4 or size > 2_000_000:
-        fail(f"JPEG thumbnail must be between 4 bytes and 2,000,000 bytes; found {size}.")
+        print(f"::warning::JPEG thumbnail size is invalid ({size} bytes); continuing without a custom thumbnail.")
+        return False, f"invalid JPEG size: {size} bytes"
     with thumbnail_path.open("rb") as image:
         response = requests.post(
             f"{UPLOAD_API}/thumbnails/set",
@@ -161,8 +163,13 @@ def set_thumbnail(token, video_id, thumbnail_path):
             detail = response.json()
         except ValueError:
             detail = response.text[:1000]
+        if response.status_code == 403:
+            message = "Channel is not currently eligible to set custom thumbnails. Enable phone verification / required channel features in YouTube Studio, then add the thumbnail manually."
+            print(f"::warning::{message} API detail: {detail}")
+            return False, message
         fail(f"YouTube thumbnail upload failed ({response.status_code}): {detail}")
     print("Custom JPEG thumbnail uploaded successfully.")
+    return True, ""
 
 
 def main():
@@ -218,8 +225,9 @@ def main():
     if returned_channel not in (None, EXPECTED_CHANNEL_ID):
         fail("YouTube uploaded the video to an unexpected channel.")
 
+    print(f"::notice::Video uploaded successfully: https://www.youtube.com/watch?v={video_id}")
     wait_for_processing(token, video_id)
-    set_thumbnail(token, video_id, thumbnail_path)
+    thumbnail_uploaded, thumbnail_note = set_thumbnail(token, video_id, thumbnail_path)
 
     publish_at = next_publish_time()
     publish_iso = publish_at.isoformat(timespec="seconds")
@@ -248,8 +256,9 @@ def main():
         "scheduled_publish_at": publish_iso,
         "timezone": "Asia/Kolkata",
         "privacy_status": "private_until_scheduled_publish",
-        "thumbnail_uploaded": True,
+        "thumbnail_uploaded": thumbnail_uploaded,
         "thumbnail_format": "JPEG",
+        "thumbnail_note": thumbnail_note,
         "contains_synthetic_media_disclosed": True,
     }
     (output_dir / "youtube_publish_result.json").write_text(
@@ -265,7 +274,7 @@ def main():
             handle.write(f"- **Title:** {title}\n")
             handle.write(f"- **Video:** {result['url']}\n")
             handle.write(f"- **Publish:** {publish_iso} (Asia/Kolkata)\n")
-            handle.write("- **Thumbnail:** JPEG uploaded\n")
+            handle.write(f"- **Thumbnail:** {'JPEG uploaded' if thumbnail_uploaded else 'Not uploaded — ' + thumbnail_note}\n")
             handle.write("- **Synthetic media disclosure:** Enabled\n")
 
 
