@@ -10,6 +10,7 @@ on:
         default: "DOVERhFR9xs"
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
