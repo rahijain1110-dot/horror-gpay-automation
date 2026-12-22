@@ -25,9 +25,10 @@ def extract_text(value):
 
 def clean_json_text(raw):
     raw = raw.strip().lstrip("\ufeff")
-    if raw.startswith("\`\`\`"):
-        raw = re.sub(r"^\`\`\`(?:json)?\s*", "", raw, flags=re.IGNORECASE)
-        raw = re.sub(r"\s*\`\`\`$", "", raw)
+    fence = chr(96) * 3
+    if raw.startswith(fence):
+        raw = re.sub(r"^" + re.escape(fence) + r"(?:json)?\s*", "", raw, flags=re.IGNORECASE)
+        raw = re.sub(r"\s*" + re.escape(fence) + r"$", "", raw)
     # Llama sometimes appends a romanized title outside the quoted JSON value.
     raw = re.sub(
         r'("(?:title|logline|heading)"\s*:\s*"[^"\n]*")\s*\([^()\n]*\)(\s*[,}])',
@@ -35,7 +36,6 @@ def clean_json_text(raw):
         raw,
     )
     return re.sub(r",\s*([}\]])", r"\1", raw)
-
 
 def parse_json_response(value, required_keys):
     if isinstance(value, dict) and all(k in value for k in required_keys):
