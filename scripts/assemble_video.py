@@ -21,6 +21,6 @@ def main():
     silent=out/"visual_track.mp4"
     run(["ffmpeg","-y","-v","error","-f","concat","-safe","0","-i",str(listing),"-vf","fps=25,format=yuv420p","-an","-c:v","libx264","-preset","medium","-crf","20","-movflags","+faststart",str(silent)])
     final=out/"HorrorGPay_review.mp4"
-    run(["ffmpeg","-y","-v","error","-i",str(silent),"-i",str(audio),"-f","lavfi","-i",f"sine=frequency=62:sample_rate=44100:duration={total:.3f}","-filter_complex","[2:a]volume=0.018[amb];[1:a][amb]amix=inputs=2:duration=first:dropout_transition=2,alimiter=limit=0.95[a]","-map","0:v:0","-map","[a]","-c:v","copy","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",str(final)])
+    run(["ffmpeg","-y","-v","error","-i",str(silent),"-i",str(audio),"-f","lavfi","-i",f"sine=frequency=62:sample_rate=44100:duration={total:.3f}","-filter_complex","[2:a]volume=0.018[amb];[1:a][amb]amix=inputs=2:duration=first:dropout_transition=2,alimiter=limit=0.95[a]","-map","0:v:0","-map","[a]","-vf",f"subtitles={srt}:force_style=FontName=Noto Sans Devanagari,FontSize=24,Outline=2,Shadow=1,MarginV=42","-c:v","libx264","-preset","medium","-crf","20","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",str(final)])
     print(f"Review MP4 ready: {final} ({duration(final)/60:.1f} min)")
 if __name__=="__main__": main()
