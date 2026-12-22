@@ -41,6 +41,15 @@ jobs:
         run: |
           test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "Missing repository variable CLOUDFLARE_ACCOUNT_ID" && exit 1)
           test -n "$CLOUDFLARE_API_TOKEN" || (echo "Missing Actions secret CLOUDFLARE_API_TOKEN" && exit 1)
+      - name: Validate YouTube credentials
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          test -n "$YOUTUBE_CLIENT_ID" || (echo "Missing Actions secret YOUTUBE_CLIENT_ID" && exit 1)
+          test -n "$YOUTUBE_CLIENT_SECRET" || (echo "Missing Actions secret YOUTUBE_CLIENT_SECRET" && exit 1)
+          test -n "$YOUTUBE_REFRESH_TOKEN" || (echo "Missing Actions secret YOUTUBE_REFRESH_TOKEN" && exit 1)
       - name: Generate Hindi horror story
         run: python scripts/story_generator.py
       - name: Generate Hindi narration
