@@ -1,0 +1,54 @@
+name: Horror GPay — Fix Existing Video (No Re-upload)
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "Existing YouTube video ID (11 characters); do not paste the full URL"
+        required: true
+        type: string
+        default: "DOVERhFR9xs"
+
+permissions:
+  contents: read
+
+jobs:
+  update-existing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install upload dependency
+        run: pip install requests
+      - name: Download thumbnail from original production artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: horror-gpay-review-13
+          run-id: "50990084394"
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: ./downloaded
+      - name: Prepare thumbnail
+        run: |
+          mkdir -p output
+          test -s downloaded/thumbnail.jpg
+          cp downloaded/thumbnail.jpg output/thumbnail.jpg
+      - name: Update thumbnail and schedule existing video only
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_VIDEO_ID: ${{ inputs.video_id }}
+        run: python scripts/update_existing_youtube_video.py
+      - name: Save update receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: horror-gpay-existing-video-update-${{ github.run_number }}
+          path: output/youtube_existing_video_update.json
+          if-no-files-found: error
+          retention-days: 30
