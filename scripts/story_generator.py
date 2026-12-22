@@ -27,9 +27,9 @@ def clean_json_text(raw):
     raw = raw.strip().lstrip("\ufeff")
     fence = chr(96) * 3
     if raw.startswith(fence):
-        raw = re.sub(r"^" + re.escape(fence) + r"(?:json)?\\s*", "", raw, flags=re.IGNORECASE)
-        raw = re.sub(r"\\s*" + re.escape(fence) + r"$", "", raw)
-    return re.sub(r",\\s*([}\\]])", r"\\1", raw)
+        raw = re.sub(r"^" + re.escape(fence) + r"(?:json)?\s*", "", raw, flags=re.IGNORECASE)
+        raw = re.sub(r"\s*" + re.escape(fence) + r"$", "", raw)
+    return re.sub(r",\s*([}\]])", r"\1", raw)
 
 
 def parse_json_response(value, required_keys):
@@ -66,7 +66,7 @@ def narration_text(story):
 
 
 def word_count(text):
-    return len(re.findall(r"[^\\s]+", text))
+    return len(re.findall(r"[^\s]+", text))
 
 
 def validate_story(story, minimum, maximum):
@@ -100,7 +100,7 @@ def main():
     maximum = int(config.get("max_story_words", 850))
     target = int(config.get("target_words", 560))
     base_prompt = (ROOT / "stories" / "story_prompt.txt").read_text(encoding="utf-8")
-    prompt = f"{base_prompt}\\nTarget: approximately {target} words; acceptable range {minimum}–{maximum} words."
+    prompt = f"{base_prompt}\nTarget: approximately {target} words; acceptable range {minimum}–{maximum} words."
     story = parse_json_response(run_model(prompt), ("title", "sections"))
     problems, usable, count = validate_story(story, minimum, maximum)
     if problems:
