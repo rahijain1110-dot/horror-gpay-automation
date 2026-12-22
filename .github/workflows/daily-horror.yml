@@ -2,6 +2,12 @@ name: Horror GPay Daily Production
 
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish to the verified Horror GPay channel (leave false for validation tests)'
+        required: false
+        type: boolean
+        default: false
   schedule:
     # 7:00 PM India time (13:30 UTC); schedule upload for 9:00 PM IST
     - cron: "30 13 * * *"
@@ -29,6 +35,10 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
+      - name: Validate Python syntax and config
+        run: |
+          python -m compileall -q scripts
+          python -m json.tool config.example.json >/dev/null
       - name: Install FFmpeg
         run: |
           sudo apt-get update
@@ -67,6 +77,7 @@ jobs:
           test -n "$YOUTUBE_CLIENT_SECRET" || (echo "Missing Actions secret YOUTUBE_CLIENT_SECRET" && exit 1)
           test -n "$YOUTUBE_REFRESH_TOKEN" || (echo "Missing Actions secret YOUTUBE_REFRESH_TOKEN" && exit 1)
       - name: Publish only after QC and channel identity verification
+        if: github.event_name == 'schedule' || inputs.publish == true
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
