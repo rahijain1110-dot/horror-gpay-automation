@@ -4,6 +4,8 @@ This branch is isolated from the production workflow. No production code, Action
 
 ## Included in this pack
 - Character visual bible: six fixed characters with turnaround/reference prompts, costume and prop continuity rules.
+- Five verified canonical character reference sheets: Aarav Sharma (2), Meera (2), Bhairav Singh (1).
+- Ten additional PNGs in the character folder are retained under their original upload names pending visual identification; they are not yet assigned to canonical characters.
 - Location visual bible: eight recurring locations with architectural continuity prompts.
 - 30-episode scene plan: three key-frame prompts per episode (90 planned scene images).
 - 30 episode-specific YouTube thumbnail briefs.
@@ -20,4 +22,4 @@ This branch is isolated from the production workflow. No production code, Action
 - manifest.json
 
 ## Image status
-The text bible and prompts are committed. Image binaries are not included yet: native image-generation output is not exposed to this automation's GitHub connector as a binary file for repository upload. No image files are falsely marked as generated.
+Five canonical character reference files are uploaded and named. Ten additional character-folder PNGs still need identification. Remaining location, episode-scene and thumbnail image assets are pending.

@@ -1,6 +1,6 @@
 {
   "series": "आखिरी दरवाज़ा – The Last Door",
-  "version": "1.1",
+  "version": "1.2",
   "created": "2026-12-22",
   "updated": "2026-12-23",
   "branch": "visual-bible/last-door",
@@ -10,16 +10,18 @@
     "episodes": 30,
     "key_scene_prompts": 90,
     "thumbnail_briefs": 30,
-    "generated_image_files_in_repo": 0,
+    "verified_canonical_character_reference_files": 5,
+    "unclassified_character_folder_png_files": 10,
     "recovered_visual_assets_catalogued": 8,
     "planned_image_files": 134
   },
-  "status": "visual_bible_and_prompts_committed; recovered_visual_assets_catalogued_locally; github_image_binaries_pending",
+  "status": "visual_bible_and_prompts_committed; five_canonical_character_reference_files_uploaded_and_renamed; ten_additional_character_folder_pngs_need_identification; remaining_scene_and_thumbnail_images_pending",
   "notes": [
     "Six canonical characters: Aarav Sharma, Meera, Bhairav Singh, Chotu, Nandini, Rudra Pratap.",
-    "Maintain the existing character-reference-bible.md and visual-bible.md as the continuity source of truth.",
-    "Eight recovered series visuals are bundled in the companion archive; they are not verified canonical character portraits.",
-    "Character-specific original image files from prior separate chats were not all retrievable as binary files in this session.",
+    "Canonical image filenames use character names and reference sequence numbers.",
+    "Five verified character reference files: Aarav Sharma (2), Meera (2), Bhairav Singh (1).",
+    "Ten other PNGs in characters/ retain their original file_* names until their character and canonical status are verified.",
+    "Maintain characters/character-reference-bible.md and docs/visual-bible.md as continuity sources of truth.",
     "No production code, workflows, secrets, credentials or schedules changed."
   ]
 }
