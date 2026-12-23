@@ -1,7 +1,8 @@
 {
   "series": "आखिरी दरवाज़ा – The Last Door",
-  "version": "1.0",
+  "version": "1.1",
   "created": "2026-12-22",
+  "updated": "2026-12-23",
   "branch": "visual-bible/last-door",
   "counts": {
     "characters": 6,
@@ -9,13 +10,16 @@
     "episodes": 30,
     "key_scene_prompts": 90,
     "thumbnail_briefs": 30,
-    "generated_image_files": 0,
+    "generated_image_files_in_repo": 0,
+    "recovered_visual_assets_catalogued": 8,
     "planned_image_files": 134
   },
-  "status": "visual_bible_and_prompts_committed; image_binaries_pending",
+  "status": "visual_bible_and_prompts_committed; recovered_visual_assets_catalogued_locally; github_image_binaries_pending",
   "notes": [
-    "Source: Aakhri_Darwaza_30_Chapter_Hindi_Horror_Book.docx (30-chapter story).",
-    "No production code, workflows, secrets, credentials or schedules changed.",
-    "Native image-generation output was not available as a binary artifact for GitHub upload in this run."
+    "Six canonical characters: Aarav Sharma, Meera, Bhairav Singh, Chotu, Nandini, Rudra Pratap.",
+    "Maintain the existing character-reference-bible.md and visual-bible.md as the continuity source of truth.",
+    "Eight recovered series visuals are bundled in the companion archive; they are not verified canonical character portraits.",
+    "Character-specific original image files from prior separate chats were not all retrievable as binary files in this session.",
+    "No production code, workflows, secrets, credentials or schedules changed."
   ]
 }
